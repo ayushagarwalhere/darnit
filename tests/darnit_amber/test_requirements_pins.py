@@ -55,6 +55,14 @@ class TestLineClassification:
             ("pkg @ git+https://x/y@main", PinClassification.NOT_PINNED),
             # Abbreviated ids resolve against repository state, so they do not pin.
             ("pkg @ git+https://x/y@abc1234", PinClassification.NOT_PINNED),
+            # pip enforces a hash on an archive URL, so it names one artifact.
+            (f"pkg @ https://x/pkg-1.0.whl --hash=sha256:{HASH}", PinClassification.HASH_PINNED),
+            (f"https://x/pkg-1.0.whl --hash=sha256:{HASH}", PinClassification.HASH_PINNED),
+            ("pkg @ https://x/pkg-1.0.whl", PinClassification.NOT_PINNED),
+            ("https://x/pkg-1.0.whl", PinClassification.NOT_PINNED),
+            # pip cannot hash a VCS checkout, so a hash there changes nothing.
+            (f"pkg @ git+https://x/y@main --hash=sha256:{HASH}", PinClassification.NOT_PINNED),
+            (f"pkg @ git+https://x/y@{SHA1} --hash=sha256:{HASH}", PinClassification.EXACTLY_PINNED),
         ],
     )
     def test_line(self, line: str, expected: PinClassification) -> None:

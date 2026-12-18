@@ -156,14 +156,22 @@ def _url_is_pinned(url: str) -> bool:
     return bool(_FULL_OBJECT_ID.match(candidate))
 
 
+def _classify_url(url: str, hashes: list[str]) -> PinClassification:
+    if hashes and url.lower().startswith(("https://", "http://", "file://")):
+        # pip checks the downloaded archive against the hash, so it can only
+        # be one artifact.
+        return PinClassification.HASH_PINNED
+    if _url_is_pinned(url):
+        # Pinned, but never hash evidence: pip cannot enforce hashes on a
+        # VCS reference, so a file containing one is not a require-hashes
+        # file and must not borrow that tier's justification (FR-010).
+        return PinClassification.EXACTLY_PINNED
+    return PinClassification.NOT_PINNED
+
+
 def _classify_line(req: Requirement, hashes: list[str]) -> PinClassification:
     if req.url is not None:
-        if _url_is_pinned(req.url):
-            # Pinned, but never hash evidence: pip cannot enforce hashes on a
-            # VCS reference, so a file containing one is not a require-hashes
-            # file and must not borrow that tier's justification (FR-010).
-            return PinClassification.EXACTLY_PINNED
-        return PinClassification.NOT_PINNED
+        return _classify_url(req.url, hashes)
 
     clauses = list(req.specifier)
     if len(clauses) != 1:
@@ -212,7 +220,7 @@ def parse(text: str) -> tuple[list[RequirementLine], str | None]:
                     name=None,
                     hashes=hashes,
                     url=body,
-                    pin=(PinClassification.EXACTLY_PINNED if _url_is_pinned(body) else PinClassification.NOT_PINNED),
+                    pin=_classify_url(body, hashes),
                 )
             )
             continue

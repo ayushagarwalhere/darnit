@@ -30,6 +30,8 @@ classify(text: str) -> FileClassification
 | `numpy===1.26.4` | `EXACTLY_PINNED` | arbitrary equality is exact (spec Assumptions) |
 | `pkg[extra]==1.0; python_version < "3.11"` | `EXACTLY_PINNED` | extras and markers do not bear on pinning (FR-009) |
 | `pkg @ git+https://x/y@<40 or 64 hex>` | `EXACTLY_PINNED` | full object id; pinned, but not hash evidence (FR-010) |
+| `pkg @ https://x/pkg-1.0.whl --hash=sha256:...` | `HASH_PINNED` | pip checks the archive against the hash |
+| `pkg @ https://x/pkg-1.0.whl` | `NOT_PINNED` | nothing fixes what the URL serves |
 | `pkg==1.*` | `NOT_PINNED` | wildcard; operator is `==` but the version is not exact (FR-008) |
 | `pkg>=1.0,<2.0` | `NOT_PINNED` | compound specifier |
 | `pkg>=1.0` / `pkg~=1.0` / `pkg!=1.0` | `NOT_PINNED` | open specifier |
