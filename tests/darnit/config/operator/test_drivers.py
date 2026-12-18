@@ -69,6 +69,25 @@ model = "claude-sonnet-5"
 
 
 @pytest.mark.unit
+def test_config_show_does_not_present_braced_value_as_reference(tmp_path: Path, capsys) -> None:
+    """`${VAR}` reaches the server as literal text, so it must not be shown as `$VAR` (#1241)."""
+    cfg = _write(
+        tmp_path / "op" / "config.toml",
+        """schema_version = 1
+
+[mcp_servers.scanner]
+command = ["scanner-mcp", "--stdio"]
+env = { BRACED = "${SCANNER_TOKEN}" }
+""",
+    )
+
+    assert cli_main(["config", "show", "--operator-config", str(cfg)]) == 0
+    out = capsys.readouterr().out
+    assert '"BRACED": "[redacted]"' in out
+    assert "$SCANNER_TOKEN" not in out
+
+
+@pytest.mark.unit
 def test_config_show_without_file_reports_builtin_defaults(capsys) -> None:
     assert cli_main(["config", "show"]) == 0
     out = capsys.readouterr().out

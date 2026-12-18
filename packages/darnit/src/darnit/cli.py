@@ -1695,7 +1695,8 @@ def cmd_serve(args: argparse.Namespace) -> int:
             return 1
 
 
-_ENV_REFERENCE = re.compile(r"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$")
+# `${VAR}` is absent on purpose: substitute_dollar_vars() passes it on as literal text.
+_ENV_REFERENCE = re.compile(r"^\$([A-Za-z_][A-Za-z0-9_]*)$")
 _SECRET_KEY = re.compile(r"(?i)secret|token|password|passwd|credential|key")
 
 
